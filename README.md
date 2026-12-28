@@ -58,6 +58,10 @@ Existing files are left alone unless you pass `--force`.
 
 **Building:** the generated `personas/<name>/<name>.md` files carry a "do not edit" banner — edit the role (`roles/<codename>.md`) or the character overlay (`personas/<name>/character.md`) instead, then run `python build.py` to regenerate. `python gen_role_boxes.py` regenerates the color chips (only needed when a color changes).
 
+## Word counts
+
+The [word count table](../../releases/tag/word-counts) lists each built persona and role. A GitHub Action updates it after every push to `main`; it lives in the notes of the `word-counts` release rather than in the repository. Run `python word_counts.py` to print it locally.
+
 ## Development
 
 CI runs Ruff, pytest, and markdownlint on every pull request. Run the same checks locally before you push; the Python side needs [Pillow](https://python-pillow.org/) (for `gen_role_boxes.py`), pytest, and Ruff.

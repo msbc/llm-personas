@@ -1,0 +1,35 @@
+name: Word counts
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: word-counts-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Publish word counts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the table
+        run: >
+          python3 word_counts.py
+          --link-base "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/"
+          > "$RUNNER_TEMP/word-counts.md"
+      - name: Publish as release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$RUNNER_TEMP/word-counts.md"
+          if gh release view word-counts > /dev/null 2>&1; then
+            gh release edit word-counts --notes-file "$notes"
+          else
+            gh release create word-counts --title "Word counts" --notes-file "$notes" \
+              --target "$GITHUB_SHA" --prerelease --latest=false
+          fi
