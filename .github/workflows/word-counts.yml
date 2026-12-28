@@ -3,6 +3,7 @@ name: Word counts
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,6 +15,7 @@ concurrency:
 jobs:
   update:
     name: Publish word counts
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,6 +24,10 @@ jobs:
           python3 word_counts.py
           --link-base "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/"
           > "$RUNNER_TEMP/word-counts.md"
+      - name: Note the counted commit
+        run: >
+          printf '\nCounted at %s\n' "$GITHUB_SHA"
+          >> "$RUNNER_TEMP/word-counts.md"
       - name: Publish as release notes
         env:
           GH_TOKEN: ${{ github.token }}
