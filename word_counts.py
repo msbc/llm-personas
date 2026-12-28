@@ -30,13 +30,16 @@ def is_persona(path: Path) -> bool:
 
 
 def built_files() -> list[str]:
-    """Return the tracked roles and built personas.
+    """Return the roles and built personas, tracked or new but not ignored.
 
     Raises RuntimeError if either group is empty, so that a moved directory fails
     the workflow instead of publishing an incomplete table.
     """
     listing = subprocess.run(
-        ["git", "ls-files", "-z", "--", "personas/*.md", "roles/*.md"],
+        [
+            *("git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"),
+            *("--", "personas/*.md", "roles/*.md"),
+        ],
         cwd=ROOT,
         check=True,
         capture_output=True,
@@ -53,7 +56,13 @@ def built_files() -> list[str]:
 def render(counts: dict[str, int], link_base: str = "") -> str:
     """Format a {path: words} mapping as a markdown table."""
     rows = "".join(f"| [{p}]({link_base}{p}) | {n:,} |\n" for p, n in counts.items())
-    return f"| File | Words |\n|---|---:|\n{rows}"
+    return (
+        "Words are whitespace-separated tokens, markup included. "
+        "Each persona includes the text spliced in from its role.\n\n"
+        "| File | Words |\n"
+        "|---|---:|\n"
+        f"{rows}"
+    )
 
 
 def main() -> None:

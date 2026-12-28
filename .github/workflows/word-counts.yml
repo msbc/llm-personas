@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # not the triggering commit, so a re-run can't publish old counts
       - name: Build the table
         run: >
           python3 word_counts.py
@@ -26,7 +28,7 @@ jobs:
           > "$RUNNER_TEMP/word-counts.md"
       - name: Note the counted commit
         run: >
-          printf '\nCounted at %s\n' "$GITHUB_SHA"
+          printf '\nCounted at %s\n' "$(git rev-parse HEAD)"
           >> "$RUNNER_TEMP/word-counts.md"
       - name: Publish as release notes
         env:

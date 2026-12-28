@@ -25,6 +25,20 @@ def test_render_lists_files_without_a_total():
     assert "Total" not in text
 
 
+def test_main_counts_whitespace_separated_tokens(monkeypatch, capsys, tmp_path):
+    (tmp_path / "roles").mkdir()
+    (tmp_path / "roles" / "demo.md").write_text(
+        "one two\n\nthree \u2014 <!-- x -->\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(wc, "ROOT", tmp_path)
+    monkeypatch.setattr(wc, "built_files", lambda: ["roles/demo.md"])
+    monkeypatch.setattr(sys, "argv", ["word_counts.py"])
+
+    wc.main()
+
+    assert "| [roles/demo.md](roles/demo.md) | 7 |" in capsys.readouterr().out
+
+
 def test_built_files_skips_sources_and_nested_files(monkeypatch):
     fake_ls_files(
         monkeypatch,
